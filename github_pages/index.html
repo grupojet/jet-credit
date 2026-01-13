@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Plataforma de Análise e Negociação de Crédito - Grupo Jet">
+    <meta name="keywords" content="crédito, análise, negociação, parcelamento, grupo jet">
+    <meta name="author" content="Grupo Jet">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <title>Grupo Jet - Análise de Crédito</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==">
+    
+    <!-- Preconnect to CDNs -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-zNy6FEbO50N+Cg5wap8IKA4M/ZnLJgzc6w2NqACZaK0u0FXfOWRRJOnQtpZun8ha" crossorigin="anonymous" defer></script>
+    
+    <!-- SheetJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-r2u8jwsAVPhgKit3g0e0wYtIYnr8hnhAL9kLVxpJN8W7q3gxqDEHrBWGV3W7lqLx" crossorigin="anonymous" defer></script>
+    
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-TMvNS8VLfRdS5hB7rfyRYPCuI3NxLxrm7wK0L5s0u8LvLGVLmD8zHLpMJdkLKH8w" crossorigin="anonymous" defer></script>
+    
+    <style>
+        :root {
+            --jet-orange: #F16D29;
+            --jet-gray: #4D4D4D;
+            --jet-orange-dark: #d65820;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container-custom {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            text-align: center;
+            animation: slideDown 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-img {
+            max-width: 280px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        h1 {
+            color: var(--jet-gray);
+            font-size: clamp(20px, 4vw, 28px);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .badge-github {
+            display: inline-block;
+            background: #24292e;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* Cards */
+        .card-custom {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-custom h2 {
+            color: var(--jet-orange);
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Upload Section */
+        .upload-area {
+            border: 3px dashed var(--jet-orange);
+            border-radius: 15px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #fff5f0 0%, #ffe8dc 100%);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(241, 109, 41, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .upload-area:hover::before {
+            left: 100%;
+        }
+
+        .upload-area:hover {
+            background: linear-gradient(135deg, #ffe8dc 0%, #ffd4bf 100%);
+            border-color: var(--jet-orange-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(241, 109, 41, 0.2);
+        }
+
+        .upload-area.drag-over {
+            background: linear-gradient(135deg, #ffd4bf 0%, #ffb89d 100%);
+            border-color: var(--jet-orange-dark);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-area p {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--jet-gray);
+            margin: 10px 0;
+        }
+
+        /* Buttons */
+        .btn-jet-primary {
+            background: linear-gradient(135deg, var(--jet-orange) 0%, var(--jet-orange-dark) 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(241, 109, 41, 0.3);
+        }
+
+        .btn-jet-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(241, 109, 41, 0.4);
+        }
+
+        .btn-jet-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-jet-secondary {
+            background: var(--jet-gray);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .btn-jet-secondary:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(77, 77, 77, 0.3);
+        }
+
+        /* Stats */
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            border-top: 4px solid var(--jet-orange);
+            transition: all var(--transition-speed) ease;
+            animation: scaleIn 0.6s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .stat-card h6 {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: var(--jet-orange);
+            font-size: clamp(24px, 5vw, 32px);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        /* Creditor Card */
+        .creditor-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid var(--jet-orange);
+            margin-bottom: 20px;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .creditor-card:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .creditor-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--jet-gray);
+            margin: 0;
+        }
+
+        .status-badge {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-critical {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+        }
+
+        .status-warning {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            color: #ef6c00;
+        }
+
+        .status-good {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #2e7d32;
+        }
+
+        /* Search */
+        #searchCreditor {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 16px;
+            transition: all var(--transition-speed) ease;
+            width: 100%;
+        }
+
+        #searchCreditor:focus {
+            outline: none;
+            border-color: var(--jet-orange);
+            box-shadow: 0 0 0 3px rgba(241, 109, 41, 0.1);
+        }
+
+        /* Modal */
+        .modal-content-custom {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .proposal-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--jet-orange);
+            margin-bottom: 30px;
+        }
+
+        .proposal-section {
+            margin-bottom: 25px;
+        }
+
+        .proposal-section h5 {
+            color: var(--jet-orange);
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .payment-plan {
+            background: linear-gradient(135deg, #fff5f0 0%, #ffe8dc 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid var(--jet-orange);
+        }
+
+        .plan-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .plan-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .plan-highlight {
+            background: linear-gradient(135deg, var(--jet-orange) 0%, var(--jet-orange-dark) 100%) !important;
+            color: white;
+        }
+
+        /* Chart Container */
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(241, 109, 41, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--jet-orange);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        footer a {
+            color: var(--jet-orange);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .upload-area {
+                padding: 30px 15px;
+            }
+            
+            .container-custom {
+                padding: 15px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            .card-custom {
+                padding: 20px;
+            }
+
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--jet-orange);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--jet-orange-dark);
+        }
+
+        /* Utilities */
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-3 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-4 {
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-custom">
+        <!-- Header -->
+        <header>
+            <img src="https://www.genspark.ai/api/files/s/XNJwfkJK" alt="Grupo Jet" class="logo-img" onerror="this.style.display='none'">
+            <h1>Plataforma de Análise e Negociação de Crédito</h1>
+            <span class="badge-github">🚀 Hospedado no GitHub Pages</span>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="card-custom">
+            <h2>📊 Importar Dados</h2>
+            <p class="text-muted mb-3">Faça upload da planilha com dados dos credores (Excel ou CSV)</p>
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+                <span class="upload-icon">📁</span>
+                <p>Clique ou arraste o arquivo aqui</p>
+                <small class="text-muted">Formato: Nome, Valor em Atraso, Valor a Vencer, Prazo Médio, Taxa de Juros</small>
+            </div>
+            <button id="downloadTemplate" class="btn btn-jet-secondary">📥 Baixar Planilha Modelo</button>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" style="display: none;">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Total de Credores</h6>
+                        <p class="stat-value" id="totalCreditors">0</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Total em Atraso</h6>
+                        <p class="stat-value" id="totalOverdue">R$ 0,00</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Total a Vencer</h6>
+                        <p class="stat-value" id="totalDue">R$ 0,00</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Total Geral</h6>
+                        <p class="stat-value" id="totalAmount">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-custom">
+                <div class="chart-wrapper">
+                    <canvas id="overviewChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Creditors Section -->
+        <section id="creditorsSection" style="display: none;">
+            <div class="card-custom">
+                <h2>📋 Análise por Credor</h2>
+                <input type="text" id="searchCreditor" class="form-control mb-3" placeholder="🔍 Buscar credor...">
+                <div id="creditorsList"></div>
+            </div>
+        </section>
+
+        <!-- Modal -->
+        <div class="modal fade" id="proposalModal" tabindex="-1" aria-labelledby="proposalModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content modal-content-custom">
+                    <div class="modal-header border-0">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="proposalContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>© 2026 <strong>Grupo Jet</strong> - Plataforma de Análise de Crédito</p>
+            <p>Hospedado no <a href="https://pages.github.com" target="_blank">GitHub Pages</a> | Desenvolvido com ❤️</p>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    
+    <!-- Main Script -->
+    <script src="app.js"></script>
+</body>
+</html>
